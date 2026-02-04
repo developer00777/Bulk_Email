@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: bulk-email-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - PRODUCTION_WEBHOOK_URL=${PRODUCTION_WEBHOOK_URL:-https://your-n8n.com/webhook/email-sender}
+      - RESPONSE_WEBHOOK_URL=${RESPONSE_WEBHOOK_URL:-https://your-n8n.com/webhook/email-response}
+      - RATE_LIMIT_DELAY=${RATE_LIMIT_DELAY:-3}
+    volumes:
+      - ./backend:/app
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: bulk-email-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+      - REACT_APP_WS_URL=ws://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    restart: unless-stopped
